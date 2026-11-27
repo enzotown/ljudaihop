@@ -1,0 +1,14 @@
+{
+  "name": "Ljuda ihop — hör första ljudet i ordet",
+  "short_name": "Ljuda ihop",
+  "description": "Kotten låter ett ord och barnet lyssnar efter första ljudet. Tryck rätt bokstav, eller lägg första och sista ljudet i rätt ordning. Spel för barn 4–7 år.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#dfefd0",
+  "theme_color": "#dfefd0",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
