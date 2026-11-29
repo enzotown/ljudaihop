@@ -177,6 +177,43 @@ function fel(tryckt) {
   setTimeout(() => { if (G.läge === 'ett' || G.läge === 'två') sägUppdrag(); }, 1500);
 }
 
+function tryck(id) {
+  if (G.läge === 'intro') {
+    if (id === 'n1') { audio(); klick(); starta(1); }
+    else if (id === 'n2') { audio(); klick(); starta(2); }
+    return;
+  }
+  if (G.läge === 'klar') {
+    if (id === 'igen') { audio(); klick(); starta(G.niva); }
+    else if (id === 'meny') { audio(); klick(); G.läge = 'intro'; }
+    return;
+  }
+  if (G.rättT > 0) return;                       // vänta ut berömmet
+  if (id === 'har') { audio(); klick(); sägUppdrag(); return; }
+
+  if (G.läge === 'ett') {
+    const bok = G.val[parseInt(id.slice(1), 10)];
+    if (bok === G.ord.f) rätt(); else fel(bok);
+    return;
+  }
+  /* nivå 2 */
+  if (id.indexOf('t') === 0) {
+    const bok = G.val[parseInt(id.slice(1), 10)];
+    klick();
+    speak(bok === G.ord.f ? tung(G.ord.w, false) : bok + bok + bok, { rate: 0.9 });
+    G.placerade.push(bok);
+    if (G.placerade.length === 2) {
+      if (G.placerade[0] === G.rätta[0] && G.placerade[1] === G.rätta[1]) rätt();
+      else { fel(bok); G.placerade = []; }
+    }
+    return;
+  }
+  if (id === 'slot0' || id === 'slot1') {
+    G.placerade = [];
+    klick();
+  }
+}
+
 /* ---------------------------------------------------------------- layout */
 
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -445,7 +482,9 @@ function drawBakgrund() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#dfefd0'); g.addColorStop(0.55, C.bak1); g.addColorStop(1, C.bak2);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  /* grantsilhuetter i bakkanten */
+  /* grantsilhuetter i bakkanten – håll Kottens hörn (80×80 uppe till vänster) tomt */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(84, 0, Math.max(0, W - 84), H); ctx.clip();
   ctx.fillStyle = 'rgba(120,165,100,.35)';
   for (let i = 0; i < 9; i++) {
     const x = (i + 0.5) * W / 9 + Math.sin(i * 2.1) * 14;
@@ -454,6 +493,7 @@ function drawBakgrund() {
     ctx.moveTo(x, H * 0.02); ctx.lineTo(x + h * 0.34, H * 0.02 + h); ctx.lineTo(x - h * 0.34, H * 0.02 + h);
     ctx.closePath(); ctx.fill();
   }
+  ctx.restore();
   /* mark */
   ctx.fillStyle = 'rgba(106,150,84,.5)';
   ctx.beginPath();
