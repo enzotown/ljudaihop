@@ -5,6 +5,11 @@
 */
 'use strict';
 
+/* Skolappars kodsnutt: rapportera omgångar */
+function skolStart() { try { window.skolappar?.event('round_start'); } catch (e) {} }
+function skolKlar(pct) { try { window.skolappar?.event('round_done', Math.max(0, Math.min(100, Math.round(pct)))); } catch (e) {} }
+function skolNiva(n) { try { window.skolappar?.event('level', Math.max(1, Math.min(50, Math.round(n)))); } catch (e) {} }
+
 const c = document.getElementById('c');
 const ctx = c.getContext('2d');
 const FONT = '"Trebuchet MS", ui-rounded, system-ui, sans-serif';
@@ -114,6 +119,8 @@ function hitta(id) { return ORD.filter(o => o.id === id)[0]; }
 /* ---------------------------------------------------------------- spel */
 
 function starta(niva) {
+  skolStart();
+  skolNiva(niva);
   G.niva = niva;
   G.runda = 0; G.stjärnor = 0;
   G.ordning = blanda(BYGG);
@@ -131,6 +138,7 @@ function nästaRunda() {
     } catch (e) { }
     speak('Bra jobbat!', { now: true });
     pling();
+    skolKlar(G.stjärnor / RUNDOR * 100);
     return;
   }
   G.runda++;
