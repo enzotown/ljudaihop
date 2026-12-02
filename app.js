@@ -293,7 +293,11 @@ function resize() {
 
 /* ---------------------------------------------------------------- bilder */
 
-function ruta(p) { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+function ruta(p, f, kant, lw) {
+  ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath();
+  if (f) { ctx.fillStyle = f; ctx.fill(); }
+  if (kant) { ctx.strokeStyle = kant; ctx.lineWidth = lw || 2.4; ctx.stroke(); }
+}
 function ell(x, y, rx, ry, f, kant, lw) {
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7);
   if (f) { ctx.fillStyle = f; ctx.fill(); }
