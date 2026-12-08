@@ -128,8 +128,12 @@ def stop_piece(a, on, vowel, extra=0.03):
     return fade(cut(a, on, vowel + extra), fin=0.004, fout=0.025)
 
 
-def stop_first(a, on, vowel):
-    p = stop_piece(a, on, vowel, 0.05)
+def stop_first(a, on, vowel, extra=0.05):
+    """k, t: extra=0 – only the puff of air, so the child hears k-k-katt, not ka-ka-katt.
+    b is voiced: without a breath of the vowel it is not heard at all."""
+    p = stop_piece(a, on, vowel, extra)
+    if not extra:
+        p = match(p, a, 0.5)   # a puff alone is faint next to the word – lift it
     return np.concatenate([p, gap(0.10), p, gap(0.10), cut(a, on, len(a) / SR)])
 
 
@@ -169,11 +173,11 @@ L["lllöv"] = held_first(w["loev"], 0.00, 0.10)
 L["hhhatt"] = held_first(w["hatt"], 0.01, 0.13)
 # first sound a stop
 L["bbboll"] = stop_first(w["boll"], 0.065, 0.14)
-L["kkkatt"] = stop_first(w["katt"], 0.065, 0.12)
-L["tttåg"] = stop_first(w["taag"], 0.065, 0.12)
+L["kkkatt"] = stop_first(w["katt"], 0.065, 0.108, 0)
+L["tttåg"] = stop_first(w["taag"], 0.065, 0.12, 0)
 L["bbbok"] = stop_first(w["bok"], 0.065, 0.11)
 L["bbbil"] = stop_first(w["bil"], 0.075, 0.11)
-L["kkko"] = stop_first(w["ko"], 0.045, 0.08)
+L["kkko"] = stop_first(w["ko"], 0.08, 0.145, 0)
 # last sound held
 L["sollll"] = held_last(w["sol"], 0.22, 0.32, 0.36)
 L["måneeee"] = held_last(w["maane"], 0.30, 0.39, 0.41, gain=1.8)

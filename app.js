@@ -632,7 +632,7 @@ function drawMeny() {
     if (b.ikon === 'tva') { text('+', icx + ir * 0.72, icy + ir * 0.62, 26 * L.s, C.trad, 'center', 'middle', 'bold'); }
     const tf = krymp(b.titel, b.h * 0.40, b.w - b.h * 1.5, 'bold');
     text(b.titel, b.x + b.h * 1.15 + (b.w - b.h * 1.15) / 2, b.y + b.h / 2, tf, C.tradMork, 'center', 'middle', 'bold');
-    hits.push({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h });
+    hits.push({ id: b.id, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h });   /* träff() wants the centre */
   }
   const k = { x: W * (L.land ? 0.86 : 0.5), y: H * (L.land ? 0.93 : 0.90), size: Math.min(W * 0.12, H * 0.22, 150) };
   if (!L.land) k.size = Math.min(W * 0.30, 150);
