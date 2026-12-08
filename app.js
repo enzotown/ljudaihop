@@ -106,8 +106,11 @@ let G = {
   rättT: 0,
   klarT: 0,
   talat: 0,
-  sedan: 0
+  sedan: 0,
+  felT: 0             // efter ett fel: tryck väntar tills "Nästan" hunnit sägas
 };
+let igenTimer = null;  // "lyssna igen" efter ett fel – avbryts när rundan är avgjord
+function ingetIgen() { if (igenTimer) { clearTimeout(igenTimer); igenTimer = null; } }
 
 function blanda(a) {
   const b = a.slice();
@@ -128,7 +131,8 @@ function starta(niva) {
   nästaRunda();
 }
 function nästaRunda() {
-  G.anim = null; G.rättT = 0; G.placerade = []; G.sedan = G.t;
+  ingetIgen();
+  G.anim = null; G.rättT = 0; G.felT = 0; G.placerade = []; G.sedan = G.t;
   if (G.runda >= RUNDOR) {
     G.läge = 'klar'; G.klarT = 0;
     try {
@@ -171,6 +175,7 @@ function sägUppdrag() {
 }
 
 function rätt() {
+  ingetIgen();
   pling();
   G.stjärnor++;
   G.anim = { typ: 'ratt', t: 0 };
@@ -181,12 +186,15 @@ function rätt() {
 function fel(tryckt) {
   brum();
   G.anim = { typ: 'fel', t: 0 };
+  G.felT = 1.6;   // nivå 2: de lagda bokstäverna syns tills dess, sedan töms ramen
   speak('Nästan. Lyssna igen.', { now: true });
-  setTimeout(() => { if (G.läge === 'ett' || G.läge === 'två') sägUppdrag(); }, 1500);
+  ingetIgen();
+  igenTimer = setTimeout(() => { igenTimer = null; if (G.läge === 'ett' || G.läge === 'två') sägUppdrag(); }, 1600);
 }
 
 function tryck(id) {
   if (G.läge === 'intro') {
+    ingetIgen();
     if (id === 'n1') { audio(); klick(); starta(1); }
     else if (id === 'n2') { audio(); klick(); starta(2); }
     return;
@@ -197,6 +205,7 @@ function tryck(id) {
     return;
   }
   if (G.rättT > 0) return;                       // vänta ut berömmet
+  if (G.felT > 0) return;                        // låt "Nästan. Lyssna igen." höras först
   if (id === 'har') { audio(); klick(); sägUppdrag(); return; }
 
   if (G.läge === 'ett') {
@@ -208,11 +217,13 @@ function tryck(id) {
   if (id.indexOf('t') === 0) {
     const bok = G.val[parseInt(id.slice(1), 10)];
     klick();
-    speak(bok === G.ord.f ? tung(G.ord.w, false) : bok + bok + bok, { rate: 0.9 });
+    /* varje bricka säger sitt eget ljud – samma vilken ruta den hamnar i,
+       så ljudet aldrig avslöjar om valet var rätt */
+    speak(bok + bok + bok, { rate: 0.9 });
     G.placerade.push(bok);
     if (G.placerade.length === 2) {
       if (G.placerade[0] === G.rätta[0] && G.placerade[1] === G.rätta[1]) rätt();
-      else { fel(bok); G.placerade = []; }
+      else fel(bok);   // ramen töms när felT är slut (update)
     }
     return;
   }
@@ -689,6 +700,10 @@ function update(dt) {
   if (G.anim) {
     G.anim.t += dt;
     if (G.anim.t > 1.1) G.anim = null;
+  }
+  if (G.felT > 0) {
+    G.felT -= dt;
+    if (G.felT <= 0) { G.felT = 0; G.placerade = []; }
   }
   if (G.rättT > 0) {
     G.rättT -= dt;
