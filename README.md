@@ -19,6 +19,11 @@ Live: https://ljudaihop.shipholm.dev/
     bokstaven i ramen i rätt ordning (fyra brickor, två är lockbete).
 - **Tolv ord i bild** (sol, måne, boll, fisk, hund, katt, tåg, bok, löv, bil, ko, hatt) — allt ritat
   i canvas, inga emoji och inga bildfiler. Nivå 2 använder sex av dem (första och sista ljudet olika).
+- **Ljuden är Malins (ElevenLabs).** Malin säger ord tydligt men kan inte hålla ut ett ljud – "sssol"
+  blir "sol" och "bbb" blir "baby". Därför klipps de förlängda ljuden ur Malins egna ord
+  (`verktyg/ljud.py`, källorna i `verktyg/ord/`): ett ljud som går att hålla ut (s, f, h, m, l, v, o, e)
+  sträcks ut på plats, en klusil (b, k, t, d, g) går inte att hålla ut och upprepas i stället:
+  "b-b-boll", "katt-t-t".
 - **Rösten kan upprepas.** Den stora högtalarknappen läser ordet igen hur många gånger som helst.
   Väntar barnet stilla i elva sekunder läser Kotten upp det själv.
 - **Ingen förlust.** Fel bokstav: brickan skakar, Kotten säger "Nästan. Lyssna igen." och läser ordet
